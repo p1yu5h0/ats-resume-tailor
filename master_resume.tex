@@ -1,0 +1,179 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+
+% Finely tuned margins for perfect balance
+\usepackage[letterpaper, left=0.5in, right=0.5in, top=0.45in, bottom=0.45in]{geometry} 
+
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{} 
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\itemmarker}{{\small\textbullet}}
+\setlist[itemize]{label=\itemmarker}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-5pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-3pt}]
+
+\pdfgentounicode=1
+
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1}
+  }
+}
+
+% Standard Subheading (For Education)
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-1pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-5pt}
+}
+
+% Single Subheading (For Barclays to eliminate invisible whitespace bugs)
+\newcommand{\resumeSingleSubheading}[2]{
+  \vspace{-1pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+    \end{tabular*}\vspace{-5pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \vspace{-1pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      #1 & \textbf{\small #2}\\
+    \end{tabular*}\vspace{-5pt}
+}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+
+% Tightened bullet spacing slightly to 1.5pt to comfortably fit the new SI bullet
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.15in, itemsep=1.5pt, parsep=0pt, topsep=2pt, partopsep=0pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-4pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\begin{center}
+    {\Huge \scshape Piyush Agrawal } \\ \vspace{5pt}
+    \small \raisebox{-0.1\height}\faPhone\ +91 8421160629 ~ 
+    \href{mailto:piyush200205@gmail.com}{\raisebox{-0.2\height}\faEnvelope\  {piyush200205@gmail.com}} ~ 
+    \href{https://www.linkedin.com/in/p1yu5h0/}{\raisebox{-0.2\height}\faLinkedin\ {linkedin.com/in/p1yu5h0/}}  ~
+    \href{https://github.com/p1yu5h0}{\raisebox{-0.2\height}\faGithub\ {github.com/p1yu5h0}}
+    \vspace{2pt}
+\end{center}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+    
+    \resumeSingleSubheading{Software Engineer 2 -- Barclays}{July 2024 -- Present}
+      
+      \vspace{-11pt}
+      \item[] \textbf{\small Strategic Initiatives (Business Impact)} \vspace{-3pt}
+      \resumeItemListStart
+          \resumeItem{Owned end-to-end architecture and production delivery of high-traffic digital credit card application journeys, supporting \textbf{millions of monthly applications} and improving conversion and approval metrics.}
+          \resumeItem{Led development of \textbf{real-time customer prequalification platform} enabling no-credit-impact eligibility checks, reducing application abandonment and supporting \textbf{\$83M+ in projected risk-adjusted margin growth}.}
+          \resumeItem{Modernized the \textbf{Wyndham customer enrollment workflow} by integrating scalable API-based services with a React frontend, implementing feature-toggle driven rollouts to ensure backward-compatible releases.}
+          \resumeItem{Re-architected legacy \textbf{GAP loyalty integrations} into decoupled, config-driven systems with \textbf{feature-flag-based rollouts}, reducing partner onboarding time from weeks to days.}
+      \resumeItemListEnd
+      
+      \vspace{-2pt} 
+      \item[] \textbf{\small Tech-for-Tech (Platform \& Engineering Excellence)} \vspace{-3pt}
+      \resumeItemListStart
+          \resumeItem{Migrated \textbf{12 enterprise Java microservices} from JDK 8 to JDK 21 (Spring Boot 3.x, Jakarta EE), resolving \textbf{500+ breaking changes} and eliminating \textbf{47 critical security vulnerabilities}, establishing a reusable migration playbook.}
+          \resumeItem{Designed and delivered \textbf{APaaS route switching} across 8 microservices with runtime-configurable CPC gradual rollout, enabling \textbf{zero-downtime migration} from on-prem to cloud for 100\% of card application traffic.}
+          \resumeItem{Deployed microservices to \textbf{OpenShift/APaaS} with sidecar \textbf{OAuth2 authentication}, auto-scaling, and fault isolation, cutting infrastructure costs by \textbf{$\sim$30\%} vs legacy on-prem deployment.}
+          \resumeItem{Led migration of \textbf{15+ applications and CI/CD pipelines} to GitLab, standardizing release management and reducing release cycle time by \textbf{40\%} across the Apply platform.}
+          \resumeItem{Delivered production security remediation across \textbf{12+ services}---secret-in-code elimination, sensitive data masking, SonarQube quality gate enforcement---achieving \textbf{zero critical/blocker findings}.}
+          \resumeItem{Built internal developer tooling (\textbf{MCP server}) indexing \textbf{40+ repositories} and automating cross-repo consistency enforcement, reducing codebase discovery time by \textbf{60\%} for a team of 15+ engineers.}
+          \resumeItem{Resolved critical circular dependency in Service modules by designing an isolated toggle helper, eliminating runtime \textit{\textbf{ClassNotFoundExceptions}} in production.}
+      \resumeItemListEnd
+      
+  \resumeSubHeadingListEnd
+\vspace{-8pt}
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Institute of Engineering \& Technology DAVV, Indore}{Nov 2020 -- May 2024}
+      {B.Tech in Computer Science}{\textbf{CGPA : 8.93/10.00}}
+      \resumeItemListStart
+         \resumeItem{\textbf{Relevant Coursework:} Data Structures \& Algorithms (C++), Object-Oriented Programming, Operating Systems, Software Engineering, TCP/IP and Computer Networks, Database Management Systems.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+\vspace{-8pt}
+
+%-----------PROJECTS-----------
+\section{Technical Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{Sansadhan Prabandhan} $|$ \emph{\small ReactJS, NodeJS, ExpressJS, MongoDB, Redux, Solidity}}{\href{https://github.com/buggydecoders/Sih2022Finale}{\small GitHub} $|$ \href{https://youtube.com/watch?v=aHZfSLStODc}{\small Demo}}
+        \resumeItemListStart
+          \resumeItem{\textbf{Winner} — Smart India Hackathon 2022. Led development of a cross-institutional resource sharing platform for 4000+ institutes, enhancing research, product development, and educational collaboration.}
+          \resumeItem{Implemented blockchain-based smart agreements, scheduling algorithm, recommendation system, and signature validation to optimize resource allocation and cut processing time.}
+          \resumeItem{Developed scalable CRUD APIs and a dynamic programming-based scheduling mechanism, aimed at significantly reducing public institute operational costs.}
+        \resumeItemListEnd
+    \resumeSubHeadingListEnd
+\vspace{-8pt}
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}, itemsep=1.5pt, parsep=0pt, topsep=2pt, partopsep=0pt]
+    \small{\item{
+     \textbf{Languages}{: Java (JDK 8/21), C++, JavaScript} \\
+     \textbf{Frameworks \& Back-End}{: Spring Boot 3.x, REST APIs, Node.js, Express, Kafka, Redis, SQL} \\
+     \textbf{Cloud, DevOps \& Tools}{: OpenShift, APaaS, Docker, Gitlab CI/CD, Chef, SonarQube, Postman, Jenkins} \\
+     \textbf{Domains \& Architecture}{: Distributed Systems, Payments/Credit, Zero-Downtime Migration, OAuth2, Microservices}
+    }}
+ \end{itemize}
+ \vspace{-12pt}
+
+%-----------INVOLVEMENT---------------
+\section{Competitive Programming \& Hackathon Achievements}
+\resumeItemListStart
+    \resumeItem{\textbf{Singapore India Hackathon 2023} — 3\textsuperscript{rd} place among 12 international teams at IIT Gandhinagar.}
+    \resumeItem{\textbf{UNESCO India Africa Hackathon 2022} — Runner-Up among 25 international teams in Noida.}
+    \resumeItem{\textbf{Smart India Hackathon 2022} — Winner among 25 national finalist teams in Salem, Tamil Nadu.}
+    \resumeItem{\textbf{LeetCode Knight} (Max Rating: 1896, Top 4.4\%) — Solved 400+ algorithmic problems across data structures, dynamic programming, and system design.}
+\resumeItemListEnd
+
+\end{document}
