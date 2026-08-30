@@ -78,6 +78,7 @@ if st.button("Generate Tailored Resume", type="primary"):
             api_key = st.secrets["GEMINI_API_KEY"]
             client = genai.Client(api_key=api_key)
             
+            # PROMPT UPDATED: Strict brace and vspace rules added
             prompt = f"""
             You are an expert ATS optimization engine. Tailor this LaTeX resume for an 80%+ ATS match for the provided Job Description.
 
@@ -88,11 +89,14 @@ if st.button("Generate Tailored Resume", type="primary"):
             4. NO HALLUCINATION: Do NOT invent experience.
             5. SKILLS: Update the technical skills block to front-load the tech stack mentioned in the JD.
             6. LATEX SYNTAX INTEGRITY (CRITICAL):
-               - I am ONLY providing the body of the resume. Do NOT include \\documentclass or \\begin{{document}}.
-               - ONLY return the raw LaTeX code that goes INSIDE the document body. 
+               - I am ONLY providing the body of the resume. Do NOT include \\documentclass, \\begin{{document}}, or \\end{{document}}.
                - Escape all percent signs (e.g., 30\\%). NEVER use a bare %.
                - Escape all ampersands in text: use \\&.
                - Escape all dollar signs: use \\$.
+            7. MACRO INTEGRITY (CRITICAL TO PREVENT CRASHES):
+               - DO NOT leave blank empty lines inside custom commands or between their arguments (e.g., between the {{}} of \\resumeSubheading).
+               - DO NOT leave a blank empty line immediately after a \\vspace command.
+               - Ensure every single opening curly brace {{ has a matching closing brace }}.
 
             JOB DESCRIPTION:
             {job_text}
