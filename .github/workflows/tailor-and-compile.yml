@@ -4,8 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       job_url:
-        description: 'Target Job URL'
-        required: true
+        description: 'Target Job URL (Leave blank if pasting text below)'
+        required: false
+        type: string
+      job_text:
+        description: 'Paste Job Description text here (Use if the job URL blocks scrapers)'
+        required: false
         type: string
 
 jobs:
@@ -27,7 +31,11 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           JOB_URL: ${{ github.event.inputs.job_url }}
+          JOB_TEXT: ${{ github.event.inputs.job_text }}
         run: python tailor.py
+
+      - name: Show Generated LaTeX (For Debugging)
+        run: cat resume.tex
 
       - name: Compile LaTeX to PDF
         uses: xu-cheng/latex-action@v4
