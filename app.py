@@ -5,8 +5,9 @@ import tarfile
 import subprocess
 from google import genai
 from google.genai import types
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
-# 1. Download Fast Native Compiler (Bypasses huge LaTeX installs)
+# 1. Download Fast Native Compiler
 @st.cache_resource
 def install_tectonic():
     if not os.path.exists("tectonic"):
@@ -27,13 +28,29 @@ st.markdown("Paste a Job Description to instantly generate a tailored PDF.")
 company_name = st.text_input("Company Name (e.g., Mastercard, Google)")
 job_text = st.text_area("Paste Job Description Here", height=200)
 
-# 4. Generate Button Logic
+# 4. Resilient AI Call (Retries on 503 errors with exponential backoff)
+@retry(
+    stop=stop_after_attempt(4), 
+    wait=wait_exponential(multiplier=2, min=2, max=10),
+    reraise=True
+)
+def call_gemini_with_retry(prompt, client, model_name="gemini-3.6-flash"):
+    return client.models.generate_content(
+        model=model_name,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=4000,
+            temperature=0.2
+        )
+    )
+
+# 5. Generate Button Logic
 if st.button("Generate Tailored Resume", type="primary"):
     if not company_name or not job_text:
         st.error("Please provide both the Company Name and Job Description.")
         st.stop()
         
-    with st.spinner("Tailoring content with Gemini AI..."):
+    with st.spinner("Tailoring content with Gemini AI (this may take a moment if servers are busy)..."):
         try:
             with open("master_resume.tex", "r") as f:
                 master_latex = f.read()
@@ -59,14 +76,12 @@ if st.button("Generate Tailored Resume", type="primary"):
             {master_latex}
             """
             
-            response = client.models.generate_content(
-                model="gemini-3.6-flash",
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    max_output_tokens=4000,
-                    temperature=0.2
-                )
-            )
+            # Try primary model first, fallback to older model if it fails completely
+            try:
+                response = call_gemini_with_retry(prompt, client, "gemini-3.6-flash")
+            except Exception as e:
+                st.warning("Primary model is highly congested. Falling back to backup model...")
+                response = call_gemini_with_retry(prompt, client, "gemini-2.5-flash")
             
             # Clean Output
             tailored = response.text.strip()
@@ -83,18 +98,16 @@ if st.button("Generate Tailored Resume", type="primary"):
                 f.write(tailored.strip())
                 
         except Exception as e:
-            st.error(f"AI Generation Failed: {e}")
+            st.error(f"AI Generation Failed after multiple attempts: {e}")
             st.stop()
             
     with st.spinner("Compiling PDF..."):
         try:
-            # Run the downloaded compiler
             result = subprocess.run(["./tectonic", "resume.tex"], capture_output=True, text=True)
             if result.returncode != 0:
                 st.error("PDF Compilation Failed! Check the LaTeX syntax.")
                 st.stop()
                 
-            # Read the finished PDF
             safe_company = company_name.lower().replace(" ", "_")
             pdf_filename = f"piyush_agrawal_resume_{safe_company}.pdf"
             
@@ -103,7 +116,6 @@ if st.button("Generate Tailored Resume", type="primary"):
                 
             st.success(f"✅ Resume successfully tailored for {company_name}!")
             
-            # Render Download Button
             st.download_button(
                 label="📥 Download Tailored PDF",
                 data=pdf_data,
