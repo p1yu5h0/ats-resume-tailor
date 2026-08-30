@@ -43,14 +43,17 @@ if not api_key:
     print("❌ ERROR: GEMINI_API_KEY is missing from GitHub Secrets!")
     sys.exit(1)
 
+# A highly tuned prompt tailored for your specific Barclays SDE background
 prompt = f"""
 You are an expert ATS optimization engine. Tailor this LaTeX resume for an 80%+ ATS match for the provided Job Description.
-1. PRUNE: Remove irrelevant bullets/projects so it fits on exactly one page.
-2. REORDER: Move the most relevant achievements to the top of their lists.
-3. ALIGN: Subtly reword bullets to mirror JD keywords exactly.
-4. NO HALLUCINATION: Do NOT invent experience or skills.
-5. SKILLS: Front-load the tech stack mentioned in the JD.
-6. OUTPUT: Return ONLY valid, compilable LaTeX code. Do NOT wrap in markdown fences. Escape any LaTeX special characters you add.
+
+Rules for Piyush Agrawal's Resume:
+1. PRUNE: Remove irrelevant bullets so it fits exactly on one page. 
+2. REORDER: Move the most relevant achievements to the top. The JD is for a Backend Developer at Mastercard (Java, Spring Boot, REST, Oracle, Kubernetes), so prioritize the Barclays Java 21 upgrade, OpenShift containerization, and backend infrastructure projects.
+3. ALIGN: Subtly reword bullets to mirror JD keywords exactly (e.g., ensure Java, Spring Boot, Docker/OpenShift, and CI/CD are prominent).
+4. NO HALLUCINATION: Do NOT invent experience. Only use the experience provided in the master resume.
+5. SKILLS: Update the technical skills block to front-load the tech stack mentioned in the JD.
+6. OUTPUT: Return ONLY valid, compilable LaTeX code. Do NOT wrap in markdown fences. Escape any LaTeX special characters you add (like &).
 
 JOB DESCRIPTION:
 {jd_content}
@@ -60,10 +63,10 @@ MASTER RESUME:
 """
 
 try:
-    print("Sending data to Gemini API...")
+    print("Sending data to Gemini API (gemini-3.6-flash)...")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.6-flash",
         contents=prompt
     )
 except Exception as e:
