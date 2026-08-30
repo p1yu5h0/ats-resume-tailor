@@ -1,0 +1,42 @@
+name: ATS Resume Tailor
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_url:
+        description: 'Target Job URL'
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Tailor Resume (Gemini API)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JOB_URL: ${{ github.event.inputs.job_url }}
+        run: python tailor.py
+
+      - name: Compile LaTeX to PDF
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: resume.tex
+          compiler: latexmk
+
+      - name: Upload Finished PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tailored-Resume
+          path: resume.pdf
