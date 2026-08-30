@@ -78,7 +78,6 @@ if st.button("Generate Tailored Resume", type="primary"):
             api_key = st.secrets["GEMINI_API_KEY"]
             client = genai.Client(api_key=api_key)
             
-            # PROMPT UPDATED: Strict brace and vspace rules added
             prompt = f"""
             You are an expert ATS optimization engine. Tailor this LaTeX resume for an 80%+ ATS match for the provided Job Description.
 
@@ -93,10 +92,6 @@ if st.button("Generate Tailored Resume", type="primary"):
                - Escape all percent signs (e.g., 30\\%). NEVER use a bare %.
                - Escape all ampersands in text: use \\&.
                - Escape all dollar signs: use \\$.
-            7. MACRO INTEGRITY (CRITICAL TO PREVENT CRASHES):
-               - DO NOT leave blank empty lines inside custom commands or between their arguments (e.g., between the {{}} of \\resumeSubheading).
-               - DO NOT leave a blank empty line immediately after a \\vspace command.
-               - Ensure every single opening curly brace {{ has a matching closing brace }}.
 
             JOB DESCRIPTION:
             {job_text}
@@ -123,6 +118,10 @@ if st.button("Generate Tailored Resume", type="primary"):
                 tailored_body = tailored_body.split("\n", 1)[1]
             if tailored_body.endswith("```"):
                 tailored_body = tailored_body.rsplit("\n", 1)[0]
+                
+            # THE ULTIMATE FIX: Strip all double line breaks (paragraphs) from the AI's output
+            # This forcibly stops the "Paragraph ended before \@vspace was complete" crash
+            tailored_body = re.sub(r'\n\s*\n', '\n', tailored_body)
                 
             # Strip problematic pdfTeX font commands from the protected preamble
             safe_preamble = preamble.replace(r"\input{glyphtounicode}", r"% \input{glyphtounicode}")
