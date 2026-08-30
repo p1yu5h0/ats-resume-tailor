@@ -43,6 +43,7 @@ if not api_key:
     print("❌ ERROR: GEMINI_API_KEY is missing from GitHub Secrets!")
     sys.exit(1)
 
+# Note the updated Rule 6 to prevent the missing document error
 prompt = f"""
 You are an expert ATS optimization engine. Tailor this LaTeX resume for an 80%+ ATS match for the provided Job Description.
 
@@ -52,7 +53,7 @@ Rules for Piyush Agrawal's Resume:
 3. ALIGN: Subtly reword bullets to mirror JD keywords exactly (e.g., ensure Java, Spring Boot, Docker/OpenShift, and CI/CD are prominent).
 4. NO HALLUCINATION: Do NOT invent experience. Only use the experience provided in the master resume.
 5. SKILLS: Update the technical skills block to front-load the tech stack mentioned in the JD.
-6. OUTPUT: Return ONLY valid, compilable LaTeX code. Do NOT wrap in markdown fences. Escape any LaTeX special characters.
+6. OUTPUT FORMAT (CRITICAL): You MUST return the ENTIRE LaTeX document, starting with \\documentclass and ending with \\end{{document}}. Do NOT just return the bullet points. Do NOT wrap in markdown fences. Escape any LaTeX special characters.
 
 JOB DESCRIPTION:
 {jd_content}
@@ -62,13 +63,13 @@ MASTER RESUME:
 """
 
 try:
-    print("Sending data to Gemini API (gemini-3.6-flash) with speed optimizations...")
+    print("Sending data to Gemini API (gemini-3.6-flash)...")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model="gemini-3.6-flash",
         contents=prompt,
         config=types.GenerateContentConfig(
-            max_output_tokens=1500,
+            max_output_tokens=4000, # Increased to ensure full document structure fits
             temperature=0.2
         )
     )
