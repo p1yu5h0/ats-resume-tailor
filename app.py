@@ -5,7 +5,7 @@ import tarfile
 import subprocess
 from google import genai
 from google.genai import types
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, stop_after_attempt, wait_exponential
 
 # 1. Download Fast Native Compiler
 @st.cache_resource
@@ -24,11 +24,17 @@ st.set_page_config(page_title="Resume Auto-Tailor", layout="centered")
 st.title("📄 ATS Resume Tailor")
 st.markdown("Paste a Job Description to instantly generate a tailored PDF.")
 
-# 3. UI Inputs
+# 3. Sidebar UI - Active Model Indicator
+with st.sidebar:
+    st.header("⚙️ Engine Status")
+    st.info("**Active Model:** \n\n`gemini-3.6-flash`")
+    st.caption("If Google's servers are overloaded, the system will automatically fall back to `gemini-2.5-flash`.")
+
+# 4. UI Inputs
 company_name = st.text_input("Company Name (e.g., Mastercard, Google)")
 job_text = st.text_area("Paste Job Description Here", height=200)
 
-# 4. Resilient AI Call (Retries on 503 errors with exponential backoff)
+# 5. Resilient AI Call 
 @retry(
     stop=stop_after_attempt(4), 
     wait=wait_exponential(multiplier=2, min=2, max=10),
@@ -44,14 +50,17 @@ def call_gemini_with_retry(prompt, client, model_name="gemini-3.6-flash"):
         )
     )
 
-# 5. Generate Button Logic
+# 6. Generate Button & Step-by-Step Logic
 if st.button("Generate Tailored Resume", type="primary"):
     if not company_name or not job_text:
         st.error("Please provide both the Company Name and Job Description.")
         st.stop()
         
-    with st.spinner("Tailoring content with Gemini AI (this may take a moment if servers are busy)..."):
+    # Create an interactive status container
+    with st.status("Initializing tailoring engine...", expanded=True) as status:
         try:
+            # Step 1
+            st.write("📂 **Step 1:** Loading Master Resume & Job Description...")
             with open("master_resume.tex", "r") as f:
                 master_latex = f.read()
                 
@@ -76,35 +85,36 @@ if st.button("Generate Tailored Resume", type="primary"):
             {master_latex}
             """
             
-            # Try primary model first, fallback to older model if it fails completely
+            # Step 2
+            st.write("🧠 **Step 2:** Calling Gemini AI API...")
             try:
                 response = call_gemini_with_retry(prompt, client, "gemini-3.6-flash")
-            except Exception as e:
-                st.warning("Primary model is highly congested. Falling back to backup model...")
+                st.write("✅ Primary model (`gemini-3.6-flash`) succeeded!")
+            except Exception:
+                st.write("⚠️ Primary model congested. Falling back to `gemini-2.5-flash`...")
                 response = call_gemini_with_retry(prompt, client, "gemini-2.5-flash")
             
-            # Clean Output
+            # Step 3
+            st.write("🧹 **Step 3:** Sanitizing LaTeX code...")
             tailored = response.text.strip()
             if tailored.startswith("```"):
                 tailored = tailored.split("\n", 1)[1]
             if tailored.endswith("```"):
                 tailored = tailored.rsplit("\n", 1)[0]
                 
-            # Prevent compiler crashes from pdfTeX commands
-            tailored = tailored.replace(r"\input{glyphtounicode}", "% \input{glyphtounicode}")
-            tailored = tailored.replace(r"\pdfgentounicode=1", "% \pdfgentounicode=1")
+            # Fixed SyntaxWarnings by using raw strings (r"")
+            tailored = tailored.replace(r"\input{glyphtounicode}", r"% \input{glyphtounicode}")
+            tailored = tailored.replace(r"\pdfgentounicode=1", r"% \pdfgentounicode=1")
             
             with open("resume.tex", "w") as f:
                 f.write(tailored.strip())
-                
-        except Exception as e:
-            st.error(f"AI Generation Failed after multiple attempts: {e}")
-            st.stop()
             
-    with st.spinner("Compiling PDF..."):
-        try:
+            # Step 4
+            st.write("⚙️ **Step 4:** Compiling PDF natively with Tectonic...")
             result = subprocess.run(["./tectonic", "resume.tex"], capture_output=True, text=True)
+            
             if result.returncode != 0:
+                status.update(label="Compilation Failed", state="error", expanded=True)
                 st.error("PDF Compilation Failed! Check the LaTeX syntax.")
                 st.stop()
                 
@@ -113,15 +123,21 @@ if st.button("Generate Tailored Resume", type="primary"):
             
             with open("resume.pdf", "rb") as f:
                 pdf_data = f.read()
-                
-            st.success(f"✅ Resume successfully tailored for {company_name}!")
             
-            st.download_button(
-                label="📥 Download Tailored PDF",
-                data=pdf_data,
-                file_name=pdf_filename,
-                mime="application/pdf",
-                type="primary"
-            )
+            # Step 5 - Complete!
+            st.write("🎉 **Step 5:** PDF Ready!")
+            status.update(label=f"Resume successfully tailored for {company_name}!", state="complete", expanded=False)
+            
         except Exception as e:
-            st.error(f"Compilation error: {e}")
+            status.update(label="Generation Failed", state="error", expanded=True)
+            st.error(f"Error details: {e}")
+            st.stop()
+
+    # Outside the status container, render the download button
+    st.download_button(
+        label="📥 Download Tailored PDF",
+        data=pdf_data,
+        file_name=pdf_filename,
+        mime="application/pdf",
+        type="primary"
+    )
