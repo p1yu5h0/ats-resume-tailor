@@ -84,6 +84,10 @@ if tailored.startswith("```"):
 if tailored.endswith("```"):
     tailored = tailored.rsplit("\n", 1)[0]
 
+# Remove pdfTeX-specific commands that crash the Tectonic/XeTeX compiler
+tailored = tailored.replace(r"\input{glyphtounicode}", "% \input{glyphtounicode}")
+tailored = tailored.replace(r"\pdfgentounicode=1", "% \pdfgentounicode=1")
+
 with open("resume.tex", "w") as f:
     f.write(tailored.strip())
     
