@@ -3,7 +3,6 @@ import sys
 import trafilatura
 from google import genai
 
-# 1. Handle Inputs (URL vs Raw Text)
 job_url = os.environ.get("JOB_URL", "").strip()
 job_text = os.environ.get("JOB_TEXT", "").strip()
 
@@ -18,8 +17,7 @@ elif job_url:
     if downloaded:
         jd_content = trafilatura.extract(downloaded)
     else:
-        print("❌ ERROR: The job website blocked the scraper (common with LinkedIn/Indeed).")
-        print("💡 FIX: Run the workflow again and paste the raw text into the 'job_text' box instead.")
+        print("❌ ERROR: The job website blocked the scraper.")
         sys.exit(1)
 else:
     print("❌ ERROR: You must provide either a Job URL or paste the Job Text.")
@@ -29,7 +27,6 @@ if not jd_content:
     print("❌ ERROR: Could not extract any text from the provided inputs.")
     sys.exit(1)
 
-# 2. Check for Master Resume
 if not os.path.exists("master_resume.tex"):
     print("❌ ERROR: 'master_resume.tex' not found in the repository!")
     sys.exit(1)
@@ -37,23 +34,23 @@ if not os.path.exists("master_resume.tex"):
 with open("master_resume.tex", "r") as f:
     master_latex = f.read()
 
-# 3. Call Gemini API
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:
     print("❌ ERROR: GEMINI_API_KEY is missing from GitHub Secrets!")
     sys.exit(1)
 
-# A highly tuned prompt tailored for your specific Barclays SDE background
 prompt = f"""
 You are an expert ATS optimization engine. Tailor this LaTeX resume for an 80%+ ATS match for the provided Job Description.
 
-Rules for Piyush Agrawal's Resume:
-1. PRUNE: Remove irrelevant bullets so it fits exactly on one page. 
-2. REORDER: Move the most relevant achievements to the top. The JD is for a Backend Developer at Mastercard (Java, Spring Boot, REST, Oracle, Kubernetes), so prioritize the Barclays Java 21 upgrade, OpenShift containerization, and backend infrastructure projects.
-3. ALIGN: Subtly reword bullets to mirror JD keywords exactly (e.g., ensure Java, Spring Boot, Docker/OpenShift, and CI/CD are prominent).
-4. NO HALLUCINATION: Do NOT invent experience. Only use the experience provided in the master resume.
-5. SKILLS: Update the technical skills block to front-load the tech stack mentioned in the JD.
-6. OUTPUT: Return ONLY valid, compilable LaTeX code. Do NOT wrap in markdown fences. Escape any LaTeX special characters you add (like &).
+CRITICAL PAGE LIMIT RULE: The final output MUST compile to exactly ONE single page. You must aggressively condense text using the following limits:
+
+1. EXPERIENCE: Keep a maximum of 4 to 5 highly impactful bullet points for the most recent role. Consolidate overlapping ideas. Keep bullet points to 1-2 lines maximum.
+2. PROJECTS: Keep ONLY the top 1 or 2 most relevant projects. Limit each project to 2 short bullet points.
+3. PRESERVE CORE CONTEXT: You must retain all company names, dates, job titles, and the Education section. Do not delete the structure, only condense the bulleted content.
+4. ALIGN: Subtly reword the retained bullets to mirror JD keywords exactly. 
+5. SKILLS: Group skills efficiently to save vertical space. Front-load the tech stack mentioned in the JD.
+6. NO HALLUCINATION: Do NOT invent experience. 
+7. OUTPUT: Return ONLY valid, compilable LaTeX code. Do NOT wrap in markdown fences. Escape any LaTeX special characters.
 
 JOB DESCRIPTION:
 {jd_content}
@@ -73,14 +70,12 @@ except Exception as e:
     print(f"❌ ERROR: Gemini API failed: {e}")
     sys.exit(1)
 
-# 4. Clean and Save Output
 tailored = response.text.strip()
 if tailored.startswith("```"):
     tailored = tailored.split("\n", 1)[1]
 if tailored.endswith("```"):
     tailored = tailored.rsplit("\n", 1)[0]
 
-# Write out the new file
 with open("resume.tex", "w") as f:
     f.write(tailored.strip())
     

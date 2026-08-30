@@ -3,12 +3,17 @@ name: ATS Resume Tailor
 on:
   workflow_dispatch:
     inputs:
+      company_name:
+        description: 'Company Name (e.g., Mastercard, Google)'
+        required: true
+        type: string
+        default: 'company'
       job_url:
         description: 'Target Job URL (Leave blank if pasting text below)'
         required: false
         type: string
       job_text:
-        description: 'Paste Job Description text here (Use if the job URL blocks scrapers)'
+        description: 'Paste Job Description text here'
         required: false
         type: string
 
@@ -34,17 +39,28 @@ jobs:
           JOB_TEXT: ${{ github.event.inputs.job_text }}
         run: python tailor.py
 
-      - name: Show Generated LaTeX (For Debugging)
-        run: cat resume.tex
-
       - name: Compile LaTeX to PDF
         uses: xu-cheng/latex-action@v4
         with:
           root_file: resume.tex
           compiler: latexmk
 
+      - name: Rename PDF
+        run: |
+          # Grab the company name input
+          RAW_COMPANY="${{ github.event.inputs.company_name }}"
+          
+          # Make it lowercase and replace spaces with underscores
+          SAFE_COMPANY=$(echo "$RAW_COMPANY" | tr '[:upper:]' '[:lower:]' | tr ' ' '_')
+          
+          # Rename the compiled PDF
+          mv resume.pdf "piyush_agrawal_resume_${SAFE_COMPANY}.pdf"
+          
+          # Save the safe name to environment variables for the upload step
+          echo "FILENAME=piyush_agrawal_resume_${SAFE_COMPANY}.pdf" >> $GITHUB_ENV
+
       - name: Upload Finished PDF
         uses: actions/upload-artifact@v4
         with:
-          name: Tailored-Resume
-          path: resume.pdf
+          name: ${{ env.FILENAME }}
+          path: ${{ env.FILENAME }}
